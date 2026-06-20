@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>首爾姊妹 6天5夜輕奢之旅</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --primary-color: #4a6b6c;
+            --secondary-color: #8fa89b;
+            --accent-color: #dca180;
+            --text-dark: #2c3e50;
+            --text-light: #7f8c8d;
+            --card-bg: #ffffff;
+            --tab-bg: #e2e8e8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            line-height: 1.6;
+            overflow-x: hidden; /* 防止整體頁面左右晃動 */
+        }
+
+        /* App-like Header */
+        header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 40px 20px 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-bottom-left-radius: 16px;
+            border-bottom-right-radius: 16px;
+        }
+
+        header h1 {
+            font-size: 1.4rem;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        header p {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        /* Tab Navigation Bar */
+        .tab-nav-container {
+            position: sticky;
+            top: 0;
+            background-color: var(--bg-color);
+            padding: 15px 0;
+            z-index: 100;
+        }
+
+        .tab-nav {
+            display: flex;
+            justify-content: center;
+            margin: 0 auto;
+            background-color: var(--tab-bg);
+            border-radius: 30px;
+            width: 90%;
+            max-width: 400px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px 0;
+            text-align: center;
+            background: none;
+            border: none;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            background-color: white;
+            color: var(--primary-color);
+            border-radius: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        /* 核心左右滑動容器機制 */
+        .swiper-container {
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .swiper-wrapper {
+            display: flex;
+            width: 200%; /* 兩個分頁，所以是 200% */
+            transition: transform 0.3s ease-out; /* 實現滑動動畫效果 */
+            will-change: transform;
+        }
+
+        .swiper-slide {
+            width: 50%; /* 每個分頁佔據一半的 wrapper 寬度，也就是剛好一個螢幕寬 */
+            padding: 0 16px 40px 16px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Cards Styling */
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            border: 1px solid rgba(0,0,0,0.02);
+        }
+
+        /* Timeline Styles */
+        .day-header {
+            display: flex;
+            align-items: center;
+            margin: 24px 0 16px 0;
+        }
+
+        .day-badge {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .day-line {
+            flex-grow: 1;
+            height: 1px;
+            background-color: rgba(74, 107, 108, 0.2);
+            margin-left: 12px;
+        }
+
+        .event-time {
+            font-size: 0.8rem;
+            color: var(--accent-color);
+            font-weight: 700;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .event-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+
+        .event-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        /* Map Button */
+        .map-btn {
+            background-color: #f0f4f8;
+            color: #1e88e5;
+            text-decoration: none;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .event-desc {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
+        /* Transportation Section */
+        .transport-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px dashed #eee;
+        }
+        .transport-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        .transport-icon {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            width: 40px;
+            text-align: center;
+            margin-right: 12px;
+        }
+        .transport-details h3 {
+            font-size: 0.95rem;
+            margin-bottom: 2px;
+        }
+        .transport-details p {
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+        
+        .alert-box {
+            background-color: #fff5eb;
+            border-left: 4px solid #f39c12;
+            color: #d35400;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🇰🇷 首爾姊妹 6天5夜輕奢之旅</h1>
+        <p>2026.07.15 - 2026.07.21</p>
+    </header>
+
+    <div class="tab-nav-container">
+        <div class="tab-nav">
+            <button class="tab-btn active" onclick="switchTab(0)"><i class="fa-solid fa-calendar-days"></i> 每日行程</button>
+            <button class="tab-btn" onclick="switchTab(1)"><i class="fa-solid fa-train-subway"></i> 交通總覽</button>
+        </div>
+    </div>
+
+    <!-- 支援左右觸控滑動的容器 -->
+    <div class="swiper-container" id="swiperContainer">
+        <div class="swiper-wrapper" id="swiperWrapper">
+            
+            <!-- 分頁 1: 每日行程 -->
+            <div class="swiper-slide">
+                <div class="card" style="background-color: #e0f2f1; border-left: 4px solid #00695c;">
+                    <div style="font-size: 0.85rem; color: #004d40;">
+                        <i class="fa-solid fa-hotel"></i> <strong>住宿：</strong>133, Yanghwa-ro, Mapo-gu (弘大入口站)<br>
+                        <i class="fa-solid fa-suitcase-rolling"></i> <strong>行李：</strong>輕裝登機箱 (免等託運直奔行程)
+                    </div>
+                </div>
+
+                <!-- Day 1 -->
+                <div class="day-header">
+                    <div class="day-badge">Day 1：7/15 (三)</div>
+                    <div class="day-line"></div>
+                </div>
+                <div class="card">
+                    <span class="event-time">01:25 - 05:00</span>
+                    <div class="event-header"><div class="event-title">啟程 ➔ 仁川國際機場 T2</div></div>
+                    <div class="event-desc">搭乘真航空 LJ734，準備在飛機上補眠。</div>
+                </div>
+                <div class="card">
+                    <span class="event-time">清晨 - 上午</span>
+                    <div class="event-header">
+                        <div class="event-title">汗蒸幕放鬆 (Spa Lei)</div>
+                        <a href="https://maps.google.com/?q=Spa+Lei+Seoul" target="_blank" class="map-btn"><i class="fa-solid fa-location-dot"></i> 導航</a>
+                    </div>
+                    <div class="event-desc">江南女性專屬汗蒸幕，洗去疲憊補眠。登機箱可寄放櫃檯。</div>
+                </div>
+                <div class="card">
+                    <span class="event-time">下午</span>
+                    <div class="event-header">
+                        <div class="event-title">江南醫美行程</div>
+                        <a href="https://maps.google.com/?q=Gangnam+Seoul" target="_blank" class="map-btn"><i class="fa-solid fa-location-dot"></i> 導航</a>
+                    </div>
+                    <div class="event-desc">預約好的變美重頭戲，精緻療程與諮詢。</div>
+                </div>
+                <div class="card">
+                    <span class="event-time">傍晚 - 晚上</span>
+                    <div class="event-header">
+                        <div class="event-title">Starfield COEX & 晚餐</div>
+                        <a href="https://maps.google.com/?q=Starfield+COEX+Mall" target="_blank" class="map-btn"><i class="fa-solid fa-location-dot"></i> 導航</a>
+                    </div>
+                    <div class="event-desc">朝聖星空圖書館拍美照，享受江南晚餐。之後回弘大 check-in。</div>
+                </div>
+
+                <!-- Day 2 -->
+                <div class="day-header">
+                    <div class="day-badge">Day 2：7/16 (四)</div>
+                    <div class="day-line"></div>
+                </div>
+                <div class="card">
+                    <span class="event-time">早上</span>
+                    <div class="event-header">
+                        <div class="event-title">安國站人氣早餐</div>
+                        <a href="https://maps.google.com/?q=Cafe+Onion+Anguk" target="_blank" class="map-btn"><i class="fa-solid fa-location-dot"></i> 導航</a>
+                    </div>
+                    <div class="event-desc">Cafe Onion 或 倫敦貝果博物館，用精緻烘焙開啟一天。</div>
+                </div>
+                <div class="card">
+                    <span class="event-time">上午</span>
+                    <div class="event-header">
+                        <div class="event-title">景福宮 ＆ 北村韓屋村</div>
+                        <a href="https://maps.google.com/?q=Gyeongbokgung+Palace" target="_blank" class="map-btn"><i class="fa-solid fa-location-dot"></i> 導航</a>
+                    </div>
+                    <div class="event-desc">換上華美韓服，漫步古色古香的宮殿與傳統巷弄。</div>
+                </div>
+                <div class="card">
+                    <span class="event-time">下午</span>
+                    <div class="event-header">
+                        <div class="event-title">益善洞文創巷弄</div>
+                        <a href="https://maps.google.com/?q=Ikseondong+Hanok+Village" target="_blank" class="map-btn"><i class="fa-solid fa-location-dot"></i> 導航</a>
+                    </div>
+                    <div class="event-desc">逛逛韓屋改建的復古文創小店與精緻下午茶。</div>
+                </div>
+                <div class="card">
+                    <span class="event-time">傍晚 - 晚上</span>
+                    <div class="event-header">
+                        <div class="event-title">南山首爾塔夜景</div>
+                        <a href="https://maps.google.com/?q=N+Seoul+Tower" target="_blank" class="map-btn"><i class="fa-solid fa-location-dot"></i> 導航</a>
+                    </div>
+                    <div class="event-desc">登塔觀看浪漫日落與首爾城市百萬夜景。</div>
+                </div>
+
+                <!-- Day 3 -->
+                <div class="day-header">
+                    <div class="day-badge">Day 3：7/17 (五)</div>
+                    <div class="day-line"></div>
+                </div>
+                <div class="card">
+                    <span class="event-time">上午</span>
+                    <div class="event-header">
+                        <div class="event-title">望遠市場在地美食</div>
+                        <a href="https://maps.google.com/?q=Mangwon+Market" target="_blank" class="map-btn"><i class="fa-solid fa-location-dot"></i> 導航</a>
+                    </div>
+                    <div class="event-desc">大啖刀削麵、酥炸可樂餅、炸雞丁，感受在地煙火氣。</div>
+                </div>
+                <div class="card">
+                    <span class="event-time">下午</span>
+                    <div class="event-header">
+                        <div class="event-title">延南洞文青散策</div>
+                        <a href="https://maps.google.com/?q=Yeonnam-dong" target="_blank" class="map-btn"><i class="fa-solid fa-location-dot"></i> 導航</a>
+                    </div>
+                    <div class="event-desc">飯店周邊充滿設計感的獨立選物店與特色咖啡廳。</div>
+                </div>
+                <div class="card">
+                    <span class="event-time">晚上</span>
+                    <div class="event-header">
+                        <div class="event-title">弘大商圈狂歡</div>
+                        <a href="https://maps.google.com/?q=Hongdae+Street" target="_blank" class="map-btn"><i class="fa-solid fa-location-dot"></i> 導航</a>
+                    </div>
+                    <div class="event-desc">享受街頭藝人表演與逛街掃貨，累了隨時回飯店放戰利品！</div>
+                </div>
+
+                <!-- Day 4 -->
+                <div class="day-header">
+                    <div class="day-badge">Day 4：7/18 (六)</div>
+                    <div class="day-line"></div>
+                </div>
+                <div class="card">
+                    <span class="event-time">上午</span>
+                    <div class="event-header">
+                        <div class="event-title">Starfield 高陽店</div>
+                        <a href="https://maps.google.com/?q=Starfield+Goyang" target="_blank" class="map-btn"><i class="fa-solid fa-location-dot"></i> 導航</a>
+                    </div>
+                    <div class="event-desc">前往腹地超大的高陽複合式商圈走走，或在飯店睡飽。</div>
+                </div>
+                <div class="card">
+                    <span class="event-time">12:00 - 晚上</span>
+                    <div class="event-header">
+                        <div class="event-title">高陽 KINTEX 音樂季 🎸</div>
+                        <a href="https://maps.google.com/?q=KINTEX+Goyang" target="_blank" class="map-btn"><i class="fa-solid fa-location-dot"></i> 導航</a>
+                    </div>
+                    <div class="event-desc">本體重頭戲！盡情享受最熱血的現場 Live 演出。</div>
+                </div>
+
+                <!-- Day 5 -->
+                <div class="day-header">
+                    <div class="day-badge">Day 5：7/19 (日)</div>
+                    <div class="day-line"></div>
+                </div>
+                <div class="card">
+                    <span class="event-time">白天</span>
+                    <div class="event-header">
+                        <div class="event-title">現代百貨 (The Hyundai Seoul)</div>
+                        <a href="https://maps.google.com/?q=The+Hyundai+Seoul" target="_blank" class="map-btn"><i class="fa-solid fa-location-dot"></i> 導航</a>
+                    </div>
+                    <div class="event-desc">首爾最新室內綠意百貨，進駐大量快閃店與設計師品牌。</div>
+                </div>
+                <div class="card">
+                    <span class="event-time">傍晚 - 晚上</span>
+                    <div class="event-header">
+                        <div class="event-title">汝矣島漢江公園</div>
+                        <a href="https://maps.google.com/?q=Yeouido+Hangang+Park" target="_blank" class="map-btn"><i class="fa-solid fa-location-dot"></i> 導航</a>
+                    </div>
+                    <div class="event-desc">租張野餐墊，吃漢江泡麵配外送橋村炸雞，享受微風。</div>
+                </div>
+
+                <!-- Day 6 -->
+                <div class="day-header">
+                    <div class="day-badge">Day 6：7/20 (一)</div>
+                    <div class="day-line"></div>
+                </div>
+                <div class="card">
+                    <span class="event-time">上午</span>
+                    <div class="event-header">
+                        <div class="event-title">清潭洞 FNC 朝聖</div>
+                        <a href="https://maps.google.com/?q=FNC+Entertainment+Seoul" target="_blank" class="map-btn"><i class="fa-solid fa-location-dot"></i> 導航</a>
+                    </div>
+                    <div class="event-desc">前往經紀公司大樓打卡，迷妹朝聖巡禮。</div>
+                </div>
+                <div class="card">
+                    <span class="event-time">下午</span>
+                    <div class="event-header">
+                        <div class="event-title">明洞商圈最後掃貨</div>
+                        <a href="https://maps.google.com/?q=Myeongdong+Street" target="_blank" class="map-btn"><i class="fa-solid fa-location-dot"></i> 導航</a>
+                    </div>
+                    <div class="event-desc">將還沒買齊的美妝保養品、伴手禮一次補足。</div>
+                </div>
+                <div class="card">
+                    <span class="event-time">20:00 - 深夜</span>
+                    <div class="event-header">
+                        <div class="event-title">出發機場 ➔ 貴賓室</div>
+                        <a href="https://maps.google.com/?q=Incheon+Airport+Terminal+1" target="_blank" class="map-btn"><i class="fa-solid fa-location-dot"></i> 導航</a>
+                    </div>
+                    <div class="event-desc">回弘大拿行李，搭機場快線至仁川T1。退稅後進貴賓室休息。</div>
+                </div>
+
+                <!-- Day 7 -->
+                <div class="day-header">
+                    <div class="day-badge">Day 7：7/21 (二)</div>
+                    <div class="day-line"></div>
+                </div>
+                <div class="card">
+                    <span class="event-time">00:30 - 02:15</span>
+                    <div class="event-header"><div class="event-title">平安歸途 ➔ 台灣</div></div>
+                    <div class="event-desc">搭乘台灣虎航 IT603 回到台灣！</div>
+                    <div class="alert-box">
+                        <i class="fa-solid fa-triangle-exclamation"></i> <strong>重要提醒：</strong><br>
+                        此段機票無免費託運。液體保養品單瓶超過100ml絕不可登機！請務必提前4小時上網加購託運行李。
+                    </div>
+                </div>
+            </div>
+
+            <!-- 分頁 2: 交通總覽 -->
+            <div class="swiper-slide">
+                <div class="card">
+                    <h2 style="font-size: 1.1rem; border-bottom: 2px solid var(--primary-color); padding-bottom: 8px; margin-bottom: 16px;">✈️ 航班資訊</h2>
+                    <div class="transport-item">
+                        <div class="transport-icon"><i class="fa-solid fa-plane-departure"></i></div>
+                        <div class="transport-details">
+                            <h3>去程：真航空 LJ734</h3>
+                            <p>7/15 01:25 桃園 T1 ➔ 05:00 仁川 T2</p>
+                            <p style="color:var(--primary-color); font-size: 0.75rem;">包含 15kg 託運行李</p>
+                        </div>
+                    </div>
+                    <div class="transport-item">
+                        <div class="transport-icon"><i class="fa-solid fa-plane-arrival"></i></div>
+                        <div class="transport-details">
+                            <h3>回程：台灣虎航 IT603</h3>
+                            <p>7/21 00:30 仁川 T1 ➔ 02:15 桃園 T1</p>
+                            <p style="color:#d35400; font-size: 0.75rem; font-weight:bold;">無免費託運行李 (需評估加購)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 style="font-size: 1.1rem; border-bottom: 2px solid var(--primary-color); padding-bottom: 8px; margin-bottom: 16px;">🚇 市區交通策略</h2>
+                    <div class="transport-item">
+                        <div class="transport-icon"><i class="fa-solid fa-train"></i></div>
+                        <div class="transport-details">
+                            <h3>機場快線 AREX (一般列車)</h3>
+                            <p>往返機場與弘大的最佳選擇。T1/T2 皆可搭乘，約 50-60 分鐘直達弘大入口站，無需轉乘。</p>
+                        </div>
+                    </div>
+                    <div class="transport-item">
+                        <div class="transport-icon"><i class="fa-solid fa-id-card"></i></div>
+                        <div class="transport-details">
+                            <h3>WOWPASS / T-money</h3>
+                            <p>必備交通神卡。可於機場或各地鐵站機台儲值，搭乘地鐵、公車、超商結帳皆可使用。</p>
+                        </div>
+                    </div>
+                    <div class="transport-item">
+                        <div class="transport-icon"><i class="fa-solid fa-map-location-dot"></i></div>
+                        <div class="transport-details">
+                            <h3>必備導航 APP</h3>
+                            <p>首爾自由行強烈建議下載 <strong>Naver Map</strong> 或 <strong>Kakao Map</strong>，定位與路線規劃比 Google Maps 更精準。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        let startX = 0;
+        let currentIdx = 0;
+        const wrapper = document.getElementById('swiperWrapper');
+        const buttons = document.querySelectorAll('.tab-btn');
+
+        // 觸控事件監聽：實作手勢左右滑動
+        wrapper.addEventListener('touchstart', (e) => {
+            startX = e.touches[0].clientX;
+        }, { passive: true });
+
+        wrapper.addEventListener('touchend', (e) => {
+            let endX = e.changedTouches[0].clientX;
+            let diffX = startX - endX;
+            
+            // 滑動距離超過 60px 才觸換頁
+            if (Math.abs(diffX) > 60) {
+                if (diffX > 0 && currentIdx < 1) {
+                    // 向左滑 -> 切換到右邊分頁
+                    switchTab(1);
+                } else if (diffX < 0 && currentIdx > 0) {
+                    // 向右滑 -> 切換到左邊分頁
+                    switchTab(0);
+                }
+            }
+        }, { passive: true });
+
+        // 切換分頁核心邏輯
+        function switchTab(idx) {
+            currentIdx = idx;
+            // 利用 CSS transform 達成流暢的左右滑動動畫
+            wrapper.style.transform = `translateX(-${idx * 50}%)`;
+            
+            // 更新分頁按鈕狀態
+            buttons.forEach((btn, i) => {
+                if (i === idx) btn.classList.add('active');
+                else btn.classList.remove('active');
+            });
+            
+            // 切換分頁時自動置頂，方便閱讀
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+    </script>
+</body>
+</html>
